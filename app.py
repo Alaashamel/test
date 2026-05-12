@@ -342,23 +342,31 @@ def update_dashboard(country, metric, date_indices, selected_continent):
                         name="Cases",
                         x=continent_data["continent"],
                         y=continent_data["total_cases"],
+                        marker_color="#ef4444",
+                        hovertemplate="<b>%{x}</b><br>Cases: %{y:,.0f}<extra></extra>",
                     ),
                     go.Bar(
                         name="Vaccinations",
                         x=continent_data["continent"],
                         y=continent_data["total_vaccinations"],
+                        marker_color="#3b82f6",
+                        hovertemplate="<b>%{x}</b><br>Vaccinations: %{y:,.0f}<extra></extra>",
                     ),
                 ]
             )
             g3.update_layout(
                 barmode="stack",
-                title="Cases and Vaccinations (Stacked)",
-                xaxis_title="Continent",
-                yaxis_title="Count",
+                title=dict(text="Cases & Vaccinations by Continent", x=0.5, xanchor="center"),
+                xaxis_title=None,
+                yaxis_title="Total Count",
                 template="plotly_dark",
                 plot_bgcolor="#0f172a",
                 paper_bgcolor="#0f172a",
                 font_color="white",
+                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+                yaxis=dict(tickformat=","),
+                uniformtext_minsize=8,
+                uniformtext_mode="hide",
             )
         else:
             g3 = go.Figure().add_annotation(
@@ -380,24 +388,32 @@ def update_dashboard(country, metric, date_indices, selected_continent):
                         x=continent_data["total_deaths"],
                         y=continent_data["continent"],
                         orientation="h",
+                        marker_color="#f97316",
+                        hovertemplate="<b>%{y}</b><br>Deaths: %{x:,.0f}<extra></extra>",
                     ),
                     go.Bar(
                         name="Vaccinated",
                         x=continent_data["people_vaccinated"],
                         y=continent_data["continent"],
                         orientation="h",
+                        marker_color="#22c55e",
+                        hovertemplate="<b>%{y}</b><br>Vaccinated: %{x:,.0f}<extra></extra>",
                     ),
                 ]
             )
             g4.update_layout(
                 barmode="stack",
-                title="Deaths and Vaccinated (Stacked)",
-                xaxis_title="Count",
-                yaxis_title="Continent",
+                title=dict(text="Deaths & Vaccinated by Continent", x=0.5, xanchor="center"),
+                xaxis_title="Total Count",
+                yaxis_title=None,
                 template="plotly_dark",
                 plot_bgcolor="#0f172a",
                 paper_bgcolor="#0f172a",
                 font_color="white",
+                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+                xaxis=dict(tickformat=","),
+                uniformtext_minsize=8,
+                uniformtext_mode="hide",
             )
         else:
             g4 = go.Figure().add_annotation(
@@ -503,11 +519,22 @@ def update_dashboard(country, metric, date_indices, selected_continent):
                 x="gdp_per_capita",
                 y="total_cases",
                 color="continent",
+                size="total_cases",
+                size_max=18,
+                opacity=0.65,
+                trendline="ols",
+                trendline_color_override="white",
                 title="GDP per Capita vs Total Cases",
                 labels={
                     "gdp_per_capita": "GDP per Capita (USD)",
                     "total_cases": "Total Cases",
+                    "continent": "Continent",
                 },
+                color_discrete_sequence=px.colors.qualitative.Vivid,
+            )
+            g7.update_traces(
+                hovertemplate="<b>%{data.name}</b><br>GDP: %{x:$,.0f}<br>Cases: %{y:,.0f}<extra></extra>",
+                selector=dict(mode="markers"),
             )
         else:
             g7 = go.Figure().add_annotation(
@@ -519,8 +546,10 @@ def update_dashboard(country, metric, date_indices, selected_continent):
             plot_bgcolor="#0f172a",
             paper_bgcolor="#0f172a",
             font_color="white",
-            xaxis_title="GDP per Capita (USD)",
-            yaxis_title="Total Cases",
+            xaxis=dict(title="GDP per Capita (USD)", tickformat="$,.0f"),
+            yaxis=dict(title="Total Cases", tickformat=",.0f"),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+            title=dict(text="GDP per Capita vs Total Cases", x=0.5, xanchor="center"),
         )
         charts.append(dcc.Graph(figure=g7))
 
